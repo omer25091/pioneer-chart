@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pioneer Chart</title>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #ece5dd; display: flex; flex-direction: column; height: 100vh; }
+    header { background: #4c1d95; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 18px; }
+    #user-badge { font-size: 13px; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 12px; }
+    #chat-box { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 78%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.4; }
+    .msg.other { background: #fff; align-self: flex-start; border-bottom-left-radius: 2px; }
+    .msg.me { background: #dcf8c6; align-self: flex-end; border-bottom-right-radius: 2px; }
+    .sender { font-size: 11px; font-weight: bold; color: #4c1d95; margin-bottom: 3px; }
+    #input-area { display: flex; padding: 10px; background: #f0f0f0; gap: 8px; }
+    #msg-input { flex: 1; padding: 10px 14px; border: 1px solid #ccc; border-radius: 20px; outline: none; font-size: 14px; }
+    button { background: #4c1d95; color: #fff; border: none; padding: 10px 18px; border-radius: 20px; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Pioneer Chart</h1>
+    <span id="user-badge">Guest Pioneer</span>
+  </header>
+
+  <div id="chat-box">
+    <div class="msg other">
+      <div class="sender">System</div>
+      Murakaza neza kuri Pioneer Chart! Andika ubutumwa bwawe hasi.
+    </div>
+  </div>
+
+  <div id="input-area">
+    <input type="text" id="msg-input" placeholder="Andika ubutumwa..." />
+    <button onclick="sendMessage()">Ohereza</button>
+  </div>
+
+  <script>
+    let currentUser = "Pioneer";
+    try {
+      Pi.init({ version: "2.0", sandbox: true });
+      Pi.authenticate(['username'], function(payment) {}).then(function(auth) {
+        currentUser = "@" + auth.user.username;
+        document.getElementById("user-badge").innerText = currentUser;
+      });
+    } catch (e) {
+      console.log("Pi SDK running outside Pi Browser");
+    }
+
+    function sendMessage() {
+      const input = document.getElementById("msg-input");
+      const text = input.value.trim();
+      if (!text) return;
+      const box = document.getElementById("chat-box");
+      const div = document.createElement("div");
+      div.className = "msg me";
+      div.innerHTML = `<div class="sender">${currentUser}</div>${text}`;
+      box.appendChild(div);
+      input.value = "";
+      box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById("msg-input").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") sendMessage();
+    });
+  </script>
+</body>
+</html>
